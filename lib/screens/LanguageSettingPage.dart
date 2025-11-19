@@ -6,30 +6,22 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class LanguageSettingPage extends StatelessWidget {
   const LanguageSettingPage({super.key});
 
-  // 顏色
   final Color _primaryColor = const Color(0xFF1F3D5B);
   final Color _accentColor = const Color(0xFF4DB6AC);
   final Color _lightColor = const Color(0xFFF7F9FC);
 
-  // (移除了 initState, _loadLanguage, _saveLanguage, _showRestartDialog, _isLoading)
-  // (Provider 會處理這一切)
-
   @override
   Widget build(BuildContext context) {
-    //取得 Provider 和 翻譯字典
     final localeProvider = context.watch<LocaleProvider>();
     final l10n = AppLocalizations.of(context)!;
 
-    //從 Provider 取得當前語言 (例如 'zh_TW')
-    final String selectedLanguage = localeProvider.localeToCode(
-      localeProvider.locale,
-    );
+    // 從 Provider 取得目前語言代碼（確保 groupValue 能更新）
+    final String selectedLanguage = localeProvider.localeCode;
 
     return Scaffold(
       appBar: AppBar(
-        // 使用翻譯字典
         title: Text(
-          l10n.languageSettingsTitle, // "語言設定"
+          l10n.languageSettingsTitle,
           style: TextStyle(color: _primaryColor, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.transparent,
@@ -57,7 +49,6 @@ class LanguageSettingPage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                // 將 context 和 當前語言 傳遞給 _buildLanguageTile
                 _buildLanguageTile(
                   context,
                   'English (US)',
@@ -77,17 +68,17 @@ class LanguageSettingPage extends StatelessWidget {
                   'Bahasa Indonesia',
                   'id_ID',
                   selectedLanguage,
-                ), // (我把"印尼文"改成"Bahasa Indonesia")
+                ),
+                const Divider(height: 1, indent: 20, endIndent: 20),
+                _buildLanguageTile(context, '中文', 'zh', selectedLanguage),
               ],
             ),
           ),
-          // ... (提示框保持不變) ...
         ],
       ),
     );
   }
 
-  /// 提取的 RadioListTile 建立函數
   Widget _buildLanguageTile(
     BuildContext context,
     String title,
@@ -100,8 +91,7 @@ class LanguageSettingPage extends StatelessWidget {
         style: TextStyle(color: _primaryColor, fontWeight: FontWeight.w600),
       ),
       value: languageCode,
-      groupValue: selectedLanguage, //groupValue 來自 Provider
-      //關鍵：onChanged 現在是命令 Provider 去設定語言
+      groupValue: selectedLanguage,
       onChanged: (String? value) {
         if (value != null && value != selectedLanguage) {
           context.read<LocaleProvider>().setLocale(value);

@@ -46,8 +46,10 @@ class TargetWakeTimePage extends StatefulWidget {
 }
 
 class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
-  // 顏色變數
-  final Color _primaryColor = const Color(0xFF1F3D5B);
+  // 🎨 顏色變數 (套用 HomePage 的風格)
+  final Color _primaryColor = const Color(0xFF4B6B7A); // 深灰藍
+  final Color _accentColor = const Color(0xFF8BB9A1); // 柔綠藍
+  final Color _bgLight = const Color(0xFFF9F9F7); // 米白
 
   // API Base URL
   final String baseUrl = 'https://wakemate-api-4-0.onrender.com';
@@ -186,7 +188,7 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
 
         _showSnackBar(
           "成功儲存 ${_timeSlots.length} 個目標清醒時段！",
-          color: const Color.fromARGB(255, 59, 140, 101),
+          color: _accentColor, // ✅
         );
 
         if (mounted) {
@@ -287,40 +289,44 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
+
+          // ✅ 修正：從 Row 改為 Column，以適應小螢幕
+          Column(
             children: [
               // 1. 開始時間
-              Expanded(
-                child: TextField(
-                  controller: slot.startController,
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    labelText: '開始時間',
-                    hintText: '例如: 05:00',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    prefixIcon: const Icon(Icons.access_time),
+              TextField(
+                controller: slot.startController,
+                readOnly: true,
+                decoration: InputDecoration(
+                  labelText: '開始時間',
+                  hintText: '例如: 05:00',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  onTap: () => _pickDateTime(slot.startController),
+                  prefixIcon: Icon(Icons.access_time, color: _primaryColor),
                 ),
+                onTap: () => _pickDateTime(slot.startController),
               ),
-              const SizedBox(width: 10),
+
+              // ✅ 修正：加入垂直間距
+              const SizedBox(height: 16),
+
               // 2. 結束時間
-              Expanded(
-                child: TextField(
-                  controller: slot.endController,
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    labelText: '結束時間',
-                    hintText: '例如: 06:00',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    prefixIcon: const Icon(Icons.access_time_filled),
+              TextField(
+                controller: slot.endController,
+                readOnly: true,
+                decoration: InputDecoration(
+                  labelText: '結束時間',
+                  hintText: '例如: 06:00',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  onTap: () => _pickDateTime(slot.endController),
+                  prefixIcon: Icon(
+                    Icons.access_time_filled,
+                    color: _primaryColor,
+                  ),
                 ),
+                onTap: () => _pickDateTime(slot.endController),
               ),
             ],
           ),
@@ -333,17 +339,23 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _bgLight,
       appBar: AppBar(
-        title: const Text('設定目標清醒時段 (多時段)'),
-        backgroundColor: Colors.white,
-        elevation: 0,
+        title: Text(
+          '設定目標清醒時段',
+          style: TextStyle(color: _primaryColor, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.white.withOpacity(0.9),
+        elevation: 1,
+        shadowColor: Colors.black12,
+        iconTheme: IconThemeData(color: _primaryColor),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             const Text(
-              '請輸入您希望保持清醒或專注的特定時段（例如：工作時段）。每個時段將單獨提交。',
+              '請輸入您希望保持清醒或專注的特定時段。',
               style: TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
@@ -356,8 +368,8 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
             OutlinedButton.icon(
               onPressed: _addTimeSlot,
               style: OutlinedButton.styleFrom(
-                foregroundColor: _primaryColor,
-                side: BorderSide(color: _primaryColor),
+                foregroundColor: _accentColor,
+                side: BorderSide(color: _accentColor, width: 2),
                 padding: const EdgeInsets.symmetric(
                   vertical: 10,
                   horizontal: 20,

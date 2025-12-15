@@ -113,7 +113,9 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
       json.encode(currentHistory),
     );
 
-    print('✅ 已更新推薦資料，共 ${currentHistory.length} 筆');
+    print(
+      '✅ Recommendation data updated, total ${currentHistory.length} entries',
+    );
   }
 
   Future<void> sendAllDataAndFetchRecommendation() async {
@@ -122,7 +124,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
     try {
       const timeout = Duration(seconds: 15);
 
-      // ✅ 只保留「取得推薦」的部分
+      // ✅ Only keep the "fetch recommendation" part
       final recommendationUrl =
           "https://wakemate-api-4-0.onrender.com/recommendations/?user_id=$userId";
       final recommendationResponse = await http
@@ -131,7 +133,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
 
       if (recommendationResponse.statusCode == 200) {
         final data = json.decode(recommendationResponse.body);
-        _showSnackBar("計算成功！", color: Colors.green);
+        _showSnackBar("Calculation successful!", color: Colors.green);
         await _saveRecommendationData(data);
 
         if (!mounted) return;
@@ -151,41 +153,49 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
                 ? recommendationResponse.body.substring(0, 50) + '...'
                 : recommendationResponse.body;
         _showSnackBar(
-          "計算失敗: ${recommendationResponse.statusCode}",
+          "Calculation failed: ${recommendationResponse.statusCode}",
           color: Colors.red,
         );
         if (mounted) {
           setState(() {
             _errorMessage =
-                "伺服器錯誤 (Status: ${recommendationResponse.statusCode})。\n回應內容預覽: $bodyPreview";
+                "Server error (Status: ${recommendationResponse.statusCode}).\nResponse preview: $bodyPreview";
             _isLoading = false;
           });
           _animationController.reverse();
         }
       }
     } on TimeoutException {
-      _showSnackBar("錯誤：請求逾時，請檢查您的網路連線。", color: Colors.red);
+      _showSnackBar(
+        "Error: Request timed out. Please check your internet connection.",
+        color: Colors.red,
+      );
       if (mounted) {
         setState(() {
-          _errorMessage = "連線逾時。請檢查網路後重試。";
+          _errorMessage =
+              "Connection timed out. Please check your network and try again.";
           _isLoading = false;
         });
         _animationController.reverse();
       }
     } on SocketException {
-      _showSnackBar("網路連線錯誤，請檢查您的網路。", color: Colors.red);
+      _showSnackBar(
+        "Network connection error. Please check your internet.",
+        color: Colors.red,
+      );
       if (mounted) {
         setState(() {
-          _errorMessage = "無法連線到伺服器。請檢查網路。";
+          _errorMessage =
+              "Cannot connect to server. Please check your network.";
           _isLoading = false;
         });
         _animationController.reverse();
       }
     } catch (e) {
-      _showSnackBar("發生未知錯誤: $e", color: Colors.red);
+      _showSnackBar("Unknown error occurred: $e", color: Colors.red);
       if (mounted) {
         setState(() {
-          _errorMessage = "發生未知錯誤: $e";
+          _errorMessage = "Unknown error occurred: $e";
           _isLoading = false;
         });
         _animationController.reverse();
@@ -200,7 +210,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text(
-          "咖啡因建議",
+          "Caffeine Recommendation",
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
         ),
         centerTitle: true,
@@ -255,7 +265,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
         CircularProgressIndicator(color: _primaryColor, strokeWidth: 5),
         const SizedBox(height: 24),
         Text(
-          "正在為您分析咖啡因數據...",
+          "Analyzing caffeine data...",
           textAlign: TextAlign.center,
           style: TextStyle(
             color: _primaryColor,
@@ -265,7 +275,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
         ),
         const SizedBox(height: 8),
         Text(
-          "這可能需要一點時間，請耐心等候",
+          "This may take a moment, please wait patiently.",
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.grey[600], fontSize: 14),
         ),
@@ -280,7 +290,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
         Icon(Icons.sentiment_dissatisfied, color: Colors.redAccent, size: 70),
         const SizedBox(height: 20),
         Text(
-          "哎呀！計算失敗了...",
+          "Oops! Calculation failed...",
           style: TextStyle(
             color: Colors.redAccent,
             fontSize: 24,
@@ -307,7 +317,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
             }
           },
           icon: const Icon(Icons.refresh, size: 20),
-          label: const Text("重新嘗試", style: TextStyle(fontSize: 18)),
+          label: const Text("Retry", style: TextStyle(fontSize: 18)),
           style: ElevatedButton.styleFrom(
             backgroundColor: _primaryColor,
             foregroundColor: Colors.white,
@@ -322,7 +332,7 @@ class _CaffeineRecommendationPageState extends State<CaffeineRecommendationPage>
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(
-            "返回主頁",
+            "Return Home",
             style: TextStyle(color: _accentColor, fontSize: 16),
           ),
         ),

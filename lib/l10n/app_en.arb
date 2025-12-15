@@ -5,14 +5,15 @@
   "caffeineIntake": "Caffeine Intake",
   "sleepDuration": "Sleep Duration",
   "addRecord": "Add Record",
-  "caffeineIntakeToday": "Today's Caffeine Intake",
-  "sleepDurationToday": "Today's Sleep Duration",
-  "unitMg": " mg",
-  "unitHours": " hours",
+  "todayCaffeineIntake": "Today's Caffeine Intake",
+  "todaySleepHours": "Today's Sleep Duration",
+  "hours": "hours",
   "wakeTime": "Wake Time",
   "sleepTime": "Sleep Time",
   "caffeineLog": "Caffeine Log",
   "inputHistory": "Input History",
   "calculateRecommendation": "Calculate",
-  "recommendationHistory": "History"
+  "recommendationHistory": "History",
+  "targetWakeTime": "Wake Time",
+  "actualSleepTime": "Sleep Time"
 }

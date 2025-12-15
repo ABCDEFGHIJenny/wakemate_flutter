@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:my_app/providers/locale_provider.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:my_app/l10n/app_localizations.dart';
 
 class LanguageSettingPage extends StatelessWidget {
   const LanguageSettingPage({super.key});
@@ -15,7 +15,7 @@ class LanguageSettingPage extends StatelessWidget {
     final localeProvider = context.watch<LocaleProvider>();
     final l10n = AppLocalizations.of(context)!;
 
-    // 從 Provider 取得目前語言代碼（確保 groupValue 能更新）
+    // 確保這裡取出的 string 與下面 Radio 的 value 格式一致 (例如都是 'en' 而不是 'en_US')
     final String selectedLanguage = localeProvider.localeCode;
 
     return Scaffold(
@@ -49,28 +49,36 @@ class LanguageSettingPage extends StatelessWidget {
             ),
             child: Column(
               children: [
+                // 修正 1: 改為 'en'
                 _buildLanguageTile(
                   context,
-                  'English (US)',
-                  'en_US',
+                  'English', // 通常顯示 English 即可，除非你有分 UK/US
+                  'en', // 對應 app_localizations_en.dart
                   selectedLanguage,
                 ),
                 const Divider(height: 1, indent: 20, endIndent: 20),
+
+                // 修正 2: 根據截圖只有 app_localizations_zh.dart
+                // 如果你的 arb 檔是 app_zh.arb，這裡只能用 'zh'。
+                // 如果你想區分繁體，需要將 arb 檔改名為 app_zh_TW.arb 並重新生成，那邊才會出現 _zh_TW.dart
                 _buildLanguageTile(
                   context,
-                  '繁體中文 (台灣)',
-                  'zh_TW',
+                  '中文 (繁體)',
+                  'zh', // 對應 app_localizations_zh.dart
                   selectedLanguage,
                 ),
                 const Divider(height: 1, indent: 20, endIndent: 20),
+
+                // 修正 3: 改為 'id'
                 _buildLanguageTile(
                   context,
                   'Bahasa Indonesia',
-                  'id_ID',
+                  'id', // 對應 app_localizations_id.dart
                   selectedLanguage,
                 ),
-                const Divider(height: 1, indent: 20, endIndent: 20),
-                _buildLanguageTile(context, '中文', 'zh', selectedLanguage),
+
+                // 刪除了重複的 '中文' 選項，因為截圖顯示只有一個 zh 檔案。
+                // 如果你需要同時支援簡體和繁體，你需要建立 app_zh_CN.arb 和 app_zh_TW.arb
               ],
             ),
           ),
@@ -85,20 +93,29 @@ class LanguageSettingPage extends StatelessWidget {
     String languageCode,
     String selectedLanguage,
   ) {
+    // 這裡增加一個防呆，處理有時 Locale 帶有國家碼的情況 (例如 'en_US' 應該視為 'en')
+    // 但最好的方式還是由 Provider 統一管理
+    final isSelected =
+        selectedLanguage == languageCode ||
+        selectedLanguage.startsWith(languageCode + '_');
+
     return RadioListTile<String>(
       title: Text(
         title,
         style: TextStyle(color: _primaryColor, fontWeight: FontWeight.w600),
       ),
       value: languageCode,
+      // 這裡直接比較
       groupValue: selectedLanguage,
       onChanged: (String? value) {
-        if (value != null && value != selectedLanguage) {
+        if (value != null) {
+          // 這裡呼叫 Provider 設定新的語言
           context.read<LocaleProvider>().setLocale(value);
         }
       },
       activeColor: _accentColor,
       controlAffinity: ListTileControlAffinity.trailing,
+      selected: isSelected, // 顯式設定選中狀態顏色
     );
   }
 }

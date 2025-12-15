@@ -111,7 +111,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 20),
               Text(
-                '新增紀錄',
+                'Add Record', // 新增紀錄
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -120,7 +120,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const Divider(thickness: 0.8),
               _buildOptionTile(
-                title: '清醒時段',
+                title: 'Wake Time', // 清醒時段
                 icon: Icons.wb_sunny_outlined,
                 onTap: () {
                   Navigator.pop(context);
@@ -137,7 +137,7 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
               _buildOptionTile(
-                title: '睡眠時段',
+                title: 'Sleep Time', // 睡眠時段
                 icon: Icons.bed_outlined,
                 onTap: () {
                   Navigator.pop(context);
@@ -154,7 +154,7 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
               _buildOptionTile(
-                title: '咖啡因紀錄',
+                title: 'Caffeine Log', // 咖啡因紀錄
                 icon: Icons.local_cafe_outlined,
                 onTap: () {
                   Navigator.pop(context);
@@ -253,7 +253,7 @@ class _HomePageState extends State<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "今日咖啡因攝取量",
+                        "Daily Caffeine Intake", // 今日咖啡因攝取量
                         style: TextStyle(
                           color: _primaryColor.withOpacity(0.7),
                           fontSize: 14,
@@ -274,7 +274,7 @@ class _HomePageState extends State<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        "今日睡眠時數",
+                        "Daily Sleep Hours", // 今日睡眠時數
                         style: TextStyle(
                           color: _primaryColor.withOpacity(0.7),
                           fontSize: 14,
@@ -282,7 +282,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        "${_totalSleep.toStringAsFixed(1)} 小時",
+                        "${_totalSleep.toStringAsFixed(1)} hours", // 小時 -> hours
                         style: TextStyle(
                           color: _accentColor,
                           fontSize: 18,
@@ -382,7 +382,7 @@ class _HomePageState extends State<HomePage> {
                         onPressed: () => _showAddOptions(context),
                         icon: const Icon(Icons.add_circle_outline),
                         label: const Text(
-                          '新增紀錄',
+                          'Add Record', // 新增紀錄
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -404,7 +404,7 @@ class _HomePageState extends State<HomePage> {
                         onPressed: _navigateToUserInputHistoryPage,
                         icon: const Icon(Icons.edit_note),
                         label: const Text(
-                          '輸入歷史',
+                          'Input History', // 輸入歷史
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -442,7 +442,7 @@ class _HomePageState extends State<HomePage> {
                         },
                         icon: const Icon(Icons.auto_graph, size: 22),
                         label: const Text(
-                          '計算推薦',
+                          'Calculate', // 計算推薦
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -464,7 +464,7 @@ class _HomePageState extends State<HomePage> {
                         onPressed: _navigateToRecommendationHistoryPage,
                         icon: const Icon(Icons.history, size: 22),
                         label: const Text(
-                          '推薦結果',
+                          'Rec. Results', // 推薦結果1 (Translate to "Rec. Results")
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,

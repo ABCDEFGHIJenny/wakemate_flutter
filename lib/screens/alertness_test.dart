@@ -14,18 +14,20 @@ class AlertnessTestPage extends StatefulWidget {
 }
 
 class _AlertnessTestPageState extends State<AlertnessTestPage> {
-  // 定義顏色和樣式
-  final Color _primaryColor = const Color(0xFF1F3D5B); // 深藍色
-  final Color _successColor = const Color(0xFF32C669); // 綠色
-  final Color _errorColor = const Color(0xFFE53935); // 紅色
-  final Color _backgroundColor = const Color(0xFFF0F2F5); // 淺灰色背景
-  final Color _boxDefaultColor = const Color(0xFF5E91B3); // 淺藍色
+  // Define colors and styles
+  final Color _primaryColor = const Color(0xFF1F3D5B); // Dark Blue
+  final Color _successColor = const Color(0xFF32C669); // Green
+  final Color _errorColor = const Color(0xFFE53935); // Red
+  final Color _backgroundColor = const Color(
+    0xFFF0F2F5,
+  ); // Light Gray Background
+  final Color _boxDefaultColor = const Color(0xFF5E91B3); // Light Blue
 
   Timer? _timer;
   bool _isWaiting = true;
   bool _testStarted = false;
   Color _boxColor = const Color(0xFF5E91B3);
-  String _resultMessage = "點擊開始";
+  String _resultMessage = "Tap to Start";
   DateTime? _startTime;
   final List<Duration> _reactionTimes = [];
   int _currentTrial = 0;
@@ -44,7 +46,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
       _currentTrial = 0;
       _lapses = 0;
       _falseStarts = 0;
-      _resultMessage = "請等待...";
+      _resultMessage = "Wait for it...";
     });
     _runTestSequence();
   }
@@ -69,7 +71,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
         _isWaiting = false;
         _boxColor = _successColor;
         _startTime = DateTime.now();
-        _resultMessage = "請點擊！";
+        _resultMessage = "Tap Now!";
       });
 
       _timer = Timer(const Duration(milliseconds: 2000), () {
@@ -91,7 +93,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
         _testStarted = false;
         _boxColor = _errorColor;
         _isError = true;
-        _resultMessage = "❌ 點太快了！重來";
+        _resultMessage = "❌ Too early! Retry";
         _falseStarts++;
       });
 
@@ -104,7 +106,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
       _timer?.cancel();
       final reaction = DateTime.now().difference(_startTime!);
 
-      // 在此處減去 100 毫秒來調整反應時間
+      // Subtract 100ms here to adjust reaction time
       final adjustedReaction = reaction - const Duration(milliseconds: 100);
 
       _reactionTimes.add(adjustedReaction);
@@ -115,7 +117,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
         _boxColor = _boxDefaultColor;
         _isError = false;
         _resultMessage =
-            "第$_currentTrial次: ${adjustedReaction.inMilliseconds} 毫秒";
+            "Trial $_currentTrial: ${adjustedReaction.inMilliseconds} ms";
       });
 
       Future.delayed(const Duration(milliseconds: 1000), () {
@@ -139,23 +141,23 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
   String _getKssDescription(int level) {
     switch (level) {
       case 1:
-        return "極度警醒";
+        return "Extremely alert";
       case 2:
-        return "非常警醒";
+        return "Very alert";
       case 3:
-        return "警醒";
+        return "Alert";
       case 4:
-        return "比較警醒";
+        return "Rather alert";
       case 5:
-        return "不太警醒但也無睏意";
+        return "Neither alert nor sleepy";
       case 6:
-        return "有一些睏意傾向";
+        return "Some signs of sleepiness";
       case 7:
-        return "有睏意，但是不需要努力保持清醒";
+        return "Sleepy, but no effort to keep awake";
       case 8:
-        return "有睏意，且需要一定的努力保持清醒";
+        return "Sleepy, some effort to keep awake";
       case 9:
-        return "非常睏倦，需要極大的努力保持清醒";
+        return "Very sleepy, great effort to keep awake";
       default:
         return "";
     }
@@ -177,7 +179,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
           ),
           backgroundColor: _backgroundColor,
           title: Text(
-            "測試結果",
+            "Test Results",
             textAlign: TextAlign.center,
             style: TextStyle(fontWeight: FontWeight.bold, color: _primaryColor),
           ),
@@ -186,7 +188,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
               children: [
                 const SizedBox(height: 10),
                 const Text(
-                  "每次反應時間：",
+                  "Reaction Times:",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF555555),
@@ -196,7 +198,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                   int index = entry.key;
                   Duration time = entry.value;
                   return Text(
-                    "第${index + 1}次：${time.inMilliseconds} 毫秒",
+                    "Trial ${index + 1}: ${time.inMilliseconds} ms",
                     style: const TextStyle(color: Color(0xFF777777)),
                   );
                 }).toList(),
@@ -206,7 +208,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                   color: Color(0xFFDDDDDD),
                 ),
                 Text(
-                  "平均反應時間：${avgTime.toStringAsFixed(2)} 毫秒",
+                  "Average: ${avgTime.toStringAsFixed(2)} ms",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
@@ -216,7 +218,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  "選擇您覺得的清醒程度 (KSS):",
+                  "Select your sleepiness level (KSS):",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF555555),
@@ -237,7 +239,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                         child: DropdownButton<int>(
                           value: _selectedKssLevel,
                           isExpanded: true,
-                          hint: const Text("選擇 KSS 分數"),
+                          hint: const Text("Select KSS Score"),
                           items:
                               kssLevels.map((int level) {
                                 return DropdownMenuItem<int>(
@@ -281,7 +283,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                 foregroundColor: _primaryColor,
                 textStyle: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              child: const Text("再測一次"),
+              child: const Text("Retest"),
             ),
             ElevatedButton(
               onPressed: () {
@@ -300,7 +302,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text("完成並關閉"),
+              child: const Text("Done"),
             ),
           ],
         );
@@ -343,7 +345,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('數據已成功送出！'),
+              content: Text('Data sent successfully!'),
               backgroundColor: Color(0xFF28A745),
             ),
           );
@@ -352,7 +354,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('送出失敗，狀態碼：${res.statusCode}'),
+              content: Text('Failed to send, status: ${res.statusCode}'),
               backgroundColor: _errorColor,
             ),
           );
@@ -362,7 +364,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('網路錯誤，無法送出數據'),
+            content: Text('Network error, failed to send data'),
             backgroundColor: Color(0xFFDC3545),
           ),
         );
@@ -382,7 +384,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
       backgroundColor: _backgroundColor,
       appBar: AppBar(
         title: Text(
-          "清醒度測試",
+          "Alertness Test",
           style: TextStyle(
             color: _primaryColor,
             fontWeight: FontWeight.bold,
@@ -432,7 +434,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                   child:
                       !_testStarted
                           ? const Text(
-                            "點擊此處",
+                            "Tap Here",
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 24,
@@ -460,7 +462,7 @@ class _AlertnessTestPageState extends State<AlertnessTestPage> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                child: const Text("開始測試"),
+                child: const Text("Start Test"),
               ),
             ],
           ),

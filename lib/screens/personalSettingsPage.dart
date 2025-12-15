@@ -22,12 +22,14 @@ class _SettingsPageState extends State<SettingsPage> {
   final String baseUrl = 'https://wakemate-api-4-0.onrender.com';
   String? _existingRecordId;
 
-  // 定義顏色和樣式
-  final Color _primaryColor = const Color(0xFF1F3D5B); // 深藍色
-  final Color _accentColor = const Color(0xFF5E91B3); // 淺藍色
-  final Color _backgroundColor = const Color(0xFFF0F2F5); // 淺灰色背景
-  final Color _cardColor = Colors.white; // 卡片白色背景
-  final Color _textColor = const Color(0xFF424242); // 深灰色文字
+  // Define colors and styles
+  final Color _primaryColor = const Color(0xFF1F3D5B); // Dark Blue
+  final Color _accentColor = const Color(0xFF5E91B3); // Light Blue
+  final Color _backgroundColor = const Color(
+    0xFFF0F2F5,
+  ); // Light Gray Background
+  final Color _cardColor = Colors.white; // Card White Background
+  final Color _textColor = const Color(0xFF424242); // Dark Gray Text
 
   @override
   void initState() {
@@ -70,22 +72,22 @@ class _SettingsPageState extends State<SettingsPage> {
             _bmiController.text = userData['bmi']?.toString() ?? '';
           });
         } else {
-          print("尚未有資料，第一次使用");
+          print("No data yet, first time use");
         }
       } else {
-        print("讀取資料失敗：${res.body}");
+        print("Failed to load data: ${res.body}");
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text("讀取資料失敗: ${res.statusCode}")));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Failed to load data: ${res.statusCode}")),
+          );
         }
       }
     } catch (e) {
-      print("讀取資料錯誤：$e");
+      print("Error loading data: $e");
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text("讀取資料錯誤：$e")));
+        ).showSnackBar(SnackBar(content: Text("Error loading data: $e")));
       }
     } finally {
       setState(() => _isLoading = false);
@@ -94,9 +96,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _saveSettings() async {
     if (!_formKey.currentState!.validate() || _gender == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("請完整填寫所有必填資料並選擇性別")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please fill in all required fields and select gender"),
+        ),
+      );
       return;
     }
 
@@ -135,22 +139,22 @@ class _SettingsPageState extends State<SettingsPage> {
 
       if (res.statusCode == 200 || res.statusCode == 201) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text("設定已保存成功！")));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Settings saved successfully!")),
+          );
         }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text("保存失敗：${res.body}")));
+          ).showSnackBar(SnackBar(content: Text("Save failed: ${res.body}")));
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text("錯誤：$e")));
+        ).showSnackBar(SnackBar(content: Text("Error: $e")));
       }
     } finally {
       setState(() => _isLoading = false);
@@ -172,7 +176,7 @@ class _SettingsPageState extends State<SettingsPage> {
       backgroundColor: _backgroundColor,
       appBar: AppBar(
         title: Text(
-          "個人身體數據",
+          "Personal Body Data",
           style: TextStyle(fontWeight: FontWeight.bold, color: _primaryColor),
         ),
         centerTitle: true,
@@ -192,7 +196,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     children: [
                       const SizedBox(height: 10),
                       Text(
-                        "性別",
+                        "Gender",
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -219,7 +223,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             Expanded(
                               child: RadioListTile<String>(
                                 title: Text(
-                                  "男",
+                                  "Male",
                                   style: TextStyle(color: _textColor),
                                 ),
                                 value: "M",
@@ -235,7 +239,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             Expanded(
                               child: RadioListTile<String>(
                                 title: Text(
-                                  "女",
+                                  "Female",
                                   style: TextStyle(color: _textColor),
                                 ),
                                 value: "F",
@@ -254,17 +258,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(height: 24),
                       _buildTextFormField(
                         controller: _ageController,
-                        labelText: "年齡",
-                        hintText: "請輸入您的年齡",
+                        labelText: "Age",
+                        hintText: "Please enter your age",
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.cake_outlined,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return "年齡為必填項";
+                            return "Age is required";
                           }
                           if (int.tryParse(value) == null ||
                               int.parse(value) <= 0) {
-                            return "請輸入有效的年齡";
+                            return "Please enter a valid age";
                           }
                           return null;
                         },
@@ -272,17 +276,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(height: 16),
                       _buildTextFormField(
                         controller: _heightController,
-                        labelText: "身高 (cm)",
-                        hintText: "請輸入您的身高",
+                        labelText: "Height (cm)",
+                        hintText: "Please enter your height",
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.height,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return "身高為必填項";
+                            return "Height is required";
                           }
                           if (double.tryParse(value) == null ||
                               double.parse(value) <= 0) {
-                            return "請輸入有效身高";
+                            return "Please enter a valid height";
                           }
                           return null;
                         },
@@ -290,17 +294,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(height: 16),
                       _buildTextFormField(
                         controller: _weightController,
-                        labelText: "體重 (kg)",
-                        hintText: "請輸入您的體重",
+                        labelText: "Weight (kg)",
+                        hintText: "Please enter your weight",
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.scale,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return "體重為必填項";
+                            return "Weight is required";
                           }
                           if (double.tryParse(value) == null ||
                               double.parse(value) <= 0) {
-                            return "請輸入有效體重";
+                            return "Please enter a valid weight";
                           }
                           return null;
                         },
@@ -309,7 +313,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       _buildTextFormField(
                         controller: _bmiController,
                         labelText: "BMI",
-                        hintText: "將自動計算您的 BMI",
+                        hintText: "BMI will be calculated automatically",
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.calculate,
                         readOnly: true,
@@ -341,7 +345,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   )
                                   : const Icon(Icons.save),
                           label: Text(
-                            _isLoading ? "保存中..." : "保存設定",
+                            _isLoading ? "Saving..." : "Save Settings",
                             style: const TextStyle(fontSize: 18),
                           ),
                         ),
@@ -353,7 +357,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // 輔助函式，用於建立統一風格的 TextFormField
+  // Helper function to build consistent TextFormFields
   Widget _buildTextFormField({
     required TextEditingController controller,
     required String labelText,

@@ -1,18 +1,19 @@
 {
   "@@locale": "id",
   "languageSettingsTitle": "Pengaturan Bahasa",
-  "selectYourLanguage": "Pilih Bahasa Anda",
-  "caffeineIntake": "Asupan Kafein",
+  "selectYourLanguage": "Pilih Bahasa",
+  "caffeineIntake": "Konsumsi Kafein",
   "sleepDuration": "Durasi Tidur",
   "addRecord": "Tambah Catatan",
-  "caffeineIntakeToday": "Asupan Kafein Hari Ini",
-  "sleepDurationToday": "Durasi Tidur Hari Ini",
-  "unitMg": " mg",
-  "unitHours": " jam",
+  "todayCaffeineIntake": "Konsumsi Kafein Hari Ini",
+  "todaySleepHours": "Durasi Tidur Hari Ini",
+  "hours": "jam",
   "wakeTime": "Waktu Bangun",
   "sleepTime": "Waktu Tidur",
   "caffeineLog": "Catatan Kafein",
   "inputHistory": "Riwayat Input",
-  "calculateRecommendation": "Hitung Rekomendasi",
-  "recommendationHistory": "Riwayat Rekomendasi"
+  "calculateRecommendation": "Hitung",
+  "recommendationHistory": "Riwayat",
+  "targetWakeTime": "Waktu Bangun",
+  "actualSleepTime": "Waktu Tidur"
 }

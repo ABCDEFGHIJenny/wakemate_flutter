@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart';
-// ✅ 修正 #1：導入 SharedPreferences
+// ✅ Fix #1: Import SharedPreferences
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CaffeineLogPage extends StatefulWidget {
@@ -22,7 +22,7 @@ class CaffeineLogPage extends StatefulWidget {
 class _CaffeineLogPageState extends State<CaffeineLogPage> {
   final TextEditingController caffeineController = TextEditingController();
   final TextEditingController drinkNameController = TextEditingController(
-    text: "咖啡",
+    text: "Coffee",
   );
   final TextEditingController takingTimeController = TextEditingController();
 
@@ -31,15 +31,15 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
   @override
   void initState() {
     super.initState();
-    // 預設飲用時間
-    // ⭐️ 邏輯調整：預設時間應該是來自 HomePage 選擇的日期，而不是 DateTime.now()
-    // 這樣使用者在 11/6 新增時，時間才會預設為 11/6
+    // Default intake time
+    // ⭐️ Logic adjustment: Default time should be from the selected date in HomePage, not DateTime.now()
+    // This way, when a user adds a record on 11/6, the time defaults to 11/6.
     final initialTime = DateTime(
       widget.selectedDate.year,
       widget.selectedDate.month,
       widget.selectedDate.day,
-      DateTime.now().hour, // 使用當前小時
-      DateTime.now().minute, // 使用當前分鐘
+      DateTime.now().hour, // Use current hour
+      DateTime.now().minute, // Use current minute
     );
     takingTimeController.text = DateFormat(
       'yyyy-MM-dd HH:mm',
@@ -55,7 +55,7 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
   }
 
   void _showSnackBar(String message, {Color color = Colors.red}) {
-    // (您的 SnackBar 程式碼保持不變)
+    // (Your SnackBar code remains unchanged)
     final snackBar = SnackBar(
       content: Row(
         children: [
@@ -82,9 +82,9 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
-  /// 彈出日期+時間選擇器
+  /// Show Date+Time Picker
   Future<void> _pickDateTime(TextEditingController controller) async {
-    // (您的 _pickDateTime 程式碼保持不變)
+    // (Your _pickDateTime code remains unchanged)
     DateTime initialDateTime;
     try {
       initialDateTime = DateFormat('yyyy-MM-dd HH:mm').parse(controller.text);
@@ -117,9 +117,9 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
     controller.text = DateFormat('yyyy-MM-dd HH:mm').format(finalDateTime);
   }
 
-  /// 將 yyyy-MM-dd HH:mm 轉成 ISO8601
+  /// Convert yyyy-MM-dd HH:mm to ISO8601
   String formatToISO8601(String time) {
-    // (您的 formatToISO8601 程式碼保持不變)
+    // (Your formatToISO8601 code remains unchanged)
     try {
       final dt = DateFormat('yyyy-MM-dd HH:mm').parse(time);
       return dt.toIso8601String();
@@ -128,7 +128,7 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
     }
   }
 
-  /// 🔑 關鍵：儲存到 SharedPreferences 的函數
+  /// 🔑 Key: Function to save to SharedPreferences
   Future<void> _saveToLocal(
     double caffeineAmount,
     String takingTimeString,
@@ -136,27 +136,29 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // 1. 取得飲用時間 'yyyy-MM-dd HH:mm'
+      // 1. Get intake time 'yyyy-MM-dd HH:mm'
       final DateTime takingDateTime = DateFormat(
         'yyyy-MM-dd HH:mm',
       ).parse(takingTimeString);
 
-      // 2. 轉換成 HomePage 使用的 Key 格式 'yyyy-MM-dd'
+      // 2. Convert to Key format used in HomePage 'yyyy-MM-dd'
       final String dateKey = DateFormat('yyyy-MM-dd').format(takingDateTime);
 
-      // 3. 產生與 HomePage 一致的 Key 名稱
+      // 3. Generate Key name consistent with HomePage
       final String prefsKey = 'caffeine_$dateKey';
 
-      // 4. 取得舊資料並累加
+      // 4. Get old data and accumulate
       double currentTotal = prefs.getDouble(prefsKey) ?? 0;
       double newTotal = currentTotal + caffeineAmount;
 
-      // 5. 儲存新總數
+      // 5. Save new total
       await prefs.setDouble(prefsKey, newTotal);
-      print('[$prefsKey] 儲存成功：$newTotal mg'); // 方便您在主控台除錯
+      print(
+        '[$prefsKey] Saved successfully: $newTotal mg',
+      ); // Convenient for console debugging
     } catch (e) {
-      print('儲存到 SharedPreferences 失敗：$e');
-      // 即使本機儲存失敗，也不要阻擋 API 流程，所以只印出錯誤
+      print('Failed to save to SharedPreferences: $e');
+      // Even if local save fails, do not block API flow, so just print the error
     }
   }
 
@@ -167,13 +169,13 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
     final takingTime = takingTimeController.text.trim();
 
     if (caffeine.isEmpty || drinkName.isEmpty || takingTime.isEmpty) {
-      _showSnackBar("請填寫所有欄位");
+      _showSnackBar("Please fill in all fields");
       return;
     }
 
-    final int? caffeineAmount = int.tryParse(caffeine); // 保持 int
+    final int? caffeineAmount = int.tryParse(caffeine); // Keep int
     if (caffeineAmount == null || caffeineAmount <= 0) {
-      _showSnackBar("咖啡因含量必須是有效的正整數。");
+      _showSnackBar("Caffeine amount must be a valid positive integer.");
       return;
     }
 
@@ -192,30 +194,32 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
       );
 
       if (intakeRes.statusCode == 200) {
-        // ✅ 修正 #2：在 API 成功後，呼叫本機儲存
+        // ✅ Fix #2: Call local save after API success
         await _saveToLocal(caffeineAmount.toDouble(), takingTime);
 
         _showSnackBar(
-          "咖啡因攝取記錄儲存成功！",
-          // ⭐️ 樣式：使用您在 HomePage 定義的輔助色
-          color: const Color(0xFF8BB9A1), // 柔綠藍
+          "Caffeine intake record saved successfully!",
+          // ⭐️ Style: Use the accent color defined in HomePage
+          color: const Color(0xFF8BB9A1), // Soft Green-Blue
         );
         if (mounted) {
           Navigator.of(context).pop();
         }
       } else {
         String intakeBody =
-            intakeRes.body.isNotEmpty ? intakeRes.body : "無回應內容";
-        _showSnackBar("咖啡因記錄儲存失敗：${intakeRes.statusCode}\n回應：$intakeBody");
+            intakeRes.body.isNotEmpty ? intakeRes.body : "No response content";
+        _showSnackBar(
+          "Failed to save caffeine record: ${intakeRes.statusCode}\nResponse: $intakeBody",
+        );
       }
     } catch (e) {
-      _showSnackBar("發生錯誤：$e");
+      _showSnackBar("Error occurred: $e");
     }
   }
 
   @override
   Widget build(BuildContext buildContext) {
-    // ⭐️ 樣式：套用您在 HomePage 定義的顏色
+    // ⭐️ Style: Apply colors defined in HomePage
     final Color _primaryColor = const Color(0xFF4B6B7A);
     final Color _accentColor = const Color(0xFF8BB9A1);
     final Color _bgLight = const Color(0xFFF9F9F7);
@@ -224,20 +228,20 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
       backgroundColor: _bgLight,
       appBar: AppBar(
         title: Text(
-          '新增咖啡因紀錄',
+          'Add Caffeine Record',
           style: TextStyle(color: _primaryColor, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white.withOpacity(0.9), //
+        backgroundColor: Colors.white.withOpacity(0.9),
         elevation: 1,
         shadowColor: Colors.black12,
-        iconTheme: IconThemeData(color: _primaryColor), //
+        iconTheme: IconThemeData(color: _primaryColor),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             const Text(
-              '記錄您攝取的咖啡因，以便 WakeMate 為您提供個人化的咖啡因建議。',
+              'Record your caffeine intake so WakeMate can provide personalized caffeine recommendations.',
               style: TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
@@ -246,11 +250,11 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
               controller: caffeineController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: "咖啡因含量 (毫克)",
+                labelText: "Caffeine Amount (mg)",
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                hintText: "例如：150",
+                hintText: "e.g., 150",
                 prefixIcon: Icon(
                   Icons.local_cafe_outlined, // ⭐️
                   color: _primaryColor, // ⭐️
@@ -261,11 +265,11 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
             TextField(
               controller: drinkNameController,
               decoration: InputDecoration(
-                labelText: '飲料名稱',
+                labelText: 'Drink Name',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                hintText: '例如 拿鐵',
+                hintText: 'e.g., Latte',
                 prefixIcon: Icon(
                   Icons.local_drink_outlined, // ⭐️
                   color: _primaryColor, // ⭐️
@@ -277,7 +281,7 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
               controller: takingTimeController,
               readOnly: true,
               decoration: InputDecoration(
-                labelText: '飲用時間（點擊選擇）',
+                labelText: 'Intake Time (Tap to select)',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -304,7 +308,7 @@ class _CaffeineLogPageState extends State<CaffeineLogPage> {
                 ),
                 icon: const Icon(Icons.save),
                 label: const Text(
-                  "儲存咖啡因記錄",
+                  "Save Caffeine Record",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),

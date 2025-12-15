@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'CaffeineRecommendationPage.dart'; // 確認路徑正確
+import 'CaffeineRecommendationPage.dart'; // Ensure path is correct
 
 class CaffeineHistoryPage extends StatefulWidget {
   final String userId;
-  final DateTime selectedDate; // 由首頁傳入的選定日期
+  final DateTime selectedDate; // Selected date passed from home page
 
   const CaffeineHistoryPage({
     super.key,
@@ -19,11 +19,13 @@ class CaffeineHistoryPage extends StatefulWidget {
 }
 
 class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
-  final Color _primaryColor = const Color(0xFF1F3D5B); // 深藍色
-  final Color _accentColor = const Color(0xFF5E91B3); // 淺藍色
-  final Color _backgroundColor = const Color(0xFFF0F2F5); // 淺灰色背景
-  final Color _cardColor = Colors.white; // 卡片白色背景
-  final Color _textColor = const Color(0xFF424242); // 深灰色文字
+  final Color _primaryColor = const Color(0xFF1F3D5B); // Dark Blue
+  final Color _accentColor = const Color(0xFF5E91B3); // Light Blue
+  final Color _backgroundColor = const Color(
+    0xFFF0F2F5,
+  ); // Light Gray Background
+  final Color _cardColor = Colors.white; // Card White Background
+  final Color _textColor = const Color(0xFF424242); // Dark Gray Text
 
   List<dynamic> _allData = [];
   bool _loading = true;
@@ -34,7 +36,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
     _loadData();
   }
 
-  // --- 載入所有歷史數據 ---
+  // --- Load all history data ---
   Future<void> _loadData() async {
     if (mounted) setState(() => _loading = true);
 
@@ -65,7 +67,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
     }
   }
 
-  // --- 清除當日資料 ---
+  // --- Clear data for selected date ---
   Future<void> _clearDataForSelectedDate() async {
     final prefs = await SharedPreferences.getInstance();
     final dataStr = prefs.getString('caffeine_recommendations') ?? '[]';
@@ -94,19 +96,19 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
       _allData = data;
     });
 
-    print('✅ 已清除 $selectedDateStr 的舊紀錄');
+    print('✅ Cleared old records for $selectedDateStr');
   }
 
-  // --- 時間解析 ---
-  // ✅ 修正點：在這裡扣除 8 小時
+  // --- Time Parsing ---
+  // ✅ Fix: Subtract 8 hours here
   DateTime? _parseAndLocalize(String? datetimeStr) {
     if (datetimeStr == null || datetimeStr.isEmpty) return null;
     try {
-      // 1. 先解析 API 回傳的 UTC 時間字串
+      // 1. Parse API UTC time string
       final parsedTime = DateTime.parse(datetimeStr);
-      // 2. 轉換為本地時間 (這一步會自動 +8 小時)
+      // 2. Convert to local time (This step automatically adds 8 hours)
       final localTime = parsedTime.toLocal();
-      // 3. 根據您的要求，手動減去 8 小時來修正
+      // 3. Subtract 8 hours manually as requested
       return localTime.subtract(const Duration(hours: 8));
     } catch (e) {
       print('Time parsing failed for "$datetimeStr". Error: $e');
@@ -114,7 +116,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
     }
   }
 
-  // --- 篩選當日資料 ---
+  // --- Filter data for selected date ---
   List<dynamic> _filterSelectedDateData() {
     if (_allData.isEmpty) return [];
 
@@ -143,7 +145,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
     return filtered;
   }
 
-  // --- UI 輔助函式 ---
+  // --- UI Helper Functions ---
   Widget _buildDataRow({
     required IconData icon,
     required String title,
@@ -155,7 +157,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            "$title：$content",
+            "$title: $content",
             style: TextStyle(fontSize: 16, color: _textColor),
           ),
         ),
@@ -173,7 +175,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
       backgroundColor: _backgroundColor,
       appBar: AppBar(
         title: Text(
-          "$formattedDate 建議結果",
+          "$formattedDate Recommendations",
           style: TextStyle(color: _primaryColor, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -202,7 +204,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
                   final formattedTime =
                       localDateTime != null
                           ? DateFormat('HH:mm').format(localDateTime)
-                          : '格式錯誤';
+                          : 'Format Error';
 
                   return Card(
                     color: _cardColor,
@@ -217,7 +219,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "咖啡因建議 #${index + 1}",
+                            "Recommendation #${index + 1}",
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -227,14 +229,14 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
                           const SizedBox(height: 12),
                           _buildDataRow(
                             icon: Icons.access_time_filled,
-                            title: "建議攝取時間",
+                            title: "Recommended Time",
                             content: formattedTime,
                           ),
                           const SizedBox(height: 12),
                           _buildDataRow(
                             icon: Icons.local_cafe,
-                            title: "建議攝取量",
-                            content: "$recommendedAmount 毫克",
+                            title: "Recommended Amount",
+                            content: "$recommendedAmount mg",
                           ),
                         ],
                       ),
@@ -255,7 +257,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
                       ),
                       const SizedBox(height: 24),
                       Text(
-                        "$formattedDate 無建議紀錄",
+                        "$formattedDate No Records",
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -265,7 +267,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "點擊下方按鈕可計算此日期的咖啡因建議。",
+                        "Click the button below to calculate caffeine recommendations for this date.",
                         style: TextStyle(
                           fontSize: 16,
                           color: _textColor.withOpacity(0.5),
@@ -275,7 +277,7 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
                       const SizedBox(height: 30),
                       ElevatedButton.icon(
                         onPressed: () async {
-                          await _clearDataForSelectedDate(); // ✅ 先清資料
+                          await _clearDataForSelectedDate(); // ✅ Clear data first
                           if (mounted) {
                             final result = await Navigator.push(
                               context,
@@ -288,14 +290,14 @@ class _CaffeineHistoryPageState extends State<CaffeineHistoryPage> {
                               ),
                             );
                             if (result == true || result == null) {
-                              // ✅ 回來後重新載入資料並刷新
+                              // ✅ Reload and refresh data after returning
                               await _loadData();
                               if (mounted) setState(() {});
                             }
                           }
                         },
                         icon: const Icon(Icons.auto_graph),
-                        label: const Text("重新計算並生成最新建議"),
+                        label: const Text("Recalculate Recommendations"),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _accentColor,
                           foregroundColor: Colors.white,

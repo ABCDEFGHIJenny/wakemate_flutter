@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart';
-// ✅ 修正 #1：導入 SharedPreferences (移除註解)
+// ✅ Fix #1: Import SharedPreferences (uncommented)
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ActualSleepTimePage extends StatefulWidget {
@@ -20,16 +20,16 @@ class ActualSleepTimePage extends StatefulWidget {
 }
 
 class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
-  // 控制器
+  // Controllers
   final TextEditingController sleepStartController = TextEditingController();
   final TextEditingController sleepEndController = TextEditingController();
 
   final String baseUrl = 'https://wakemate-api-4-0.onrender.com';
 
-  // 🎨 顏色變數 (套用 HomePage 的風格)
-  final Color _primaryColor = const Color(0xFF4B6B7A); // 深灰藍
-  final Color _accentColor = const Color(0xFF8BB9A1); // 柔綠藍
-  final Color _bgLight = const Color(0xFFF9F9F7); // 米白
+  // 🎨 Color Variables (Apply HomePage style)
+  final Color _primaryColor = const Color(0xFF4B6B7A); // Dark Grayish Blue
+  final Color _accentColor = const Color(0xFF8BB9A1); // Soft Green-Blue
+  final Color _bgLight = const Color(0xFFF9F9F7); // Off-White
 
   @override
   void initState() {
@@ -40,12 +40,12 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
   void _loadInitialTimes() {
     final now = widget.selectedDate;
 
-    // 預設「開始睡覺時間」為前一晚的 23:00
+    // Default "Sleep Start Time" to 23:00 the previous night
     sleepStartController.text = DateFormat(
       'yyyy-MM-dd HH:mm',
     ).format(DateTime(now.year, now.month, now.day - 1, 23, 0));
 
-    // 預設「結束睡眠時間」為今天的 07:00
+    // Default "Sleep End Time" to 07:00 today
     sleepEndController.text = DateFormat(
       'yyyy-MM-dd HH:mm',
     ).format(DateTime(now.year, now.month, now.day, 7, 0));
@@ -59,7 +59,7 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
   }
 
   void _showSnackBar(String message, {Color color = Colors.red}) {
-    // (您的 SnackBar 程式碼保持不變)
+    // (Your SnackBar code remains unchanged)
     final snackBar = SnackBar(
       content: Text(
         message,
@@ -73,9 +73,9 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
-  /// 彈出日期+時間選擇器
+  /// Show Date+Time Picker
   Future<void> _pickDateTime(TextEditingController controller) async {
-    // (您的 _pickDateTime 程式碼保持不變)
+    // (Your _pickDateTime code remains unchanged)
     DateTime initialDateTime;
     try {
       initialDateTime = DateFormat('yyyy-MM-dd HH:mm').parse(controller.text);
@@ -108,11 +108,11 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
     controller.text = DateFormat('yyyy-MM-dd HH:mm').format(finalDateTime);
   }
 
-  /// 將 yyyy-MM-dd HH:mm 轉成 ISO8601
+  /// Convert yyyy-MM-dd HH:mm to ISO8601
   String formatToISO8601(String time) {
-    // (您的 formatToISO8601 程式碼保持不變)
+    // (Your formatToISO8601 code remains unchanged)
     try {
-      // 假設使用者輸入的是當地時間，我們將其轉為 UTC 提交給 API
+      // Assuming user input is local time, converting to UTC for API submission
       final dt = DateFormat('yyyy-MM-dd HH:mm').parse(time, true);
       return dt.toIso8601String();
     } catch (e) {
@@ -126,29 +126,38 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
     final sleepEndTimeText = sleepEndController.text.trim();
 
     if (sleepStartTimeText.isEmpty || sleepEndTimeText.isEmpty) {
-      _showSnackBar("請選擇睡眠的開始時間與結束時間。");
+      _showSnackBar("Please select both sleep start and end times.");
       return;
     }
 
-    // 驗證時間順序
+    // Validate time sequence
     late DateTime dtStart, dtEnd;
     try {
       dtStart = DateFormat('yyyy-MM-dd HH:mm').parse(sleepStartTimeText);
       dtEnd = DateFormat('yyyy-MM-dd HH:mm').parse(sleepEndTimeText);
       if (dtEnd.isBefore(dtStart)) {
-        _showSnackBar("結束時間不能早於開始時間，請檢查日期和時間。", color: Colors.red);
+        _showSnackBar(
+          "End time cannot be earlier than start time. Please check the date and time.",
+          color: Colors.red,
+        );
         return;
       }
       if (dtEnd.difference(dtStart).inDays > 2) {
-        _showSnackBar("睡眠時間過長 (超過48小時)，請確認。", color: Colors.red);
+        _showSnackBar(
+          "Sleep duration is too long (over 48 hours). Please verify.",
+          color: Colors.red,
+        );
         return;
       }
     } catch (e) {
-      _showSnackBar("時間格式錯誤，請重新選擇。", color: Colors.red);
+      _showSnackBar(
+        "Time format error. Please select again.",
+        color: Colors.red,
+      );
       return;
     }
 
-    // 轉換為 ISO8601
+    // Convert to ISO8601
     final sleepStartTimeISO = formatToISO8601(sleepStartTimeText);
     final sleepEndTimeISO = formatToISO8601(sleepEndTimeText);
 
@@ -166,63 +175,69 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
       );
 
       if (sleepRes.statusCode == 200) {
-        // ✅ 修正 #2：呼叫新的成功處理函數
+        // ✅ Fix #2: Call new success handler function
         await _handleSuccessfulSave(dtStart, dtEnd);
 
         if (mounted) {
-          // 提交成功後關閉頁面
+          // Close page after successful submission
           Navigator.of(context).pop();
         }
       } else {
-        String sleepBody = sleepRes.body.isNotEmpty ? sleepRes.body : "無回應內容";
-        _showSnackBar("睡眠紀錄儲存失敗：${sleepRes.statusCode}\n回應：$sleepBody");
+        String sleepBody =
+            sleepRes.body.isNotEmpty ? sleepRes.body : "No response content";
+        _showSnackBar(
+          "Failed to save sleep record: ${sleepRes.statusCode}\nResponse: $sleepBody",
+        );
       }
     } catch (e) {
-      _showSnackBar("發生錯誤：$e");
+      _showSnackBar("Error occurred: $e");
     }
   }
 
-  // ✅ 修正 #3：新函數，取代 _calculateAndShowSleepDuration
-  // 負責計算、儲存到 SharedPreferences，並顯示 SnackBar
+  // ✅ Fix #3: New function replacing _calculateAndShowSleepDuration
+  // Responsible for calculating, saving to SharedPreferences, and showing SnackBar
   Future<void> _handleSuccessfulSave(DateTime dtStart, DateTime dtEnd) async {
     try {
       final duration = dtEnd.difference(dtStart);
 
-      // 1. 計算總小時 (double)
+      // 1. Calculate total hours (double)
       final double totalHours = duration.inMinutes / 60.0;
 
-      // 2. 準備 SharedPreferences
+      // 2. Prepare SharedPreferences
       final prefs = await SharedPreferences.getInstance();
 
-      // 3. 產生 Key (以"結束日期"為準，這與 HomePage 邏輯一致)
+      // 3. Generate Key (Based on "End Date", consistent with HomePage logic)
       final String dateKey = DateFormat('yyyy-MM-dd').format(dtEnd);
       final String prefsKey = 'sleep_$dateKey';
 
-      // 4. 儲存總時數
-      // 附註：睡眠通常是覆蓋，而不是累加
+      // 4. Save total hours
+      // Note: Sleep records are typically overwritten, not accumulated
       await prefs.setDouble(prefsKey, totalHours);
-      print('[$prefsKey] 儲存成功：$totalHours 小時'); // 除錯用
+      print('[$prefsKey] Saved successfully: $totalHours hours'); // For debug
 
-      // 5. 顯示成功訊息 (原本的邏輯)
+      // 5. Show success message (original logic)
       final hours = duration.inHours;
       final minutes = duration.inMinutes % 60;
       _showSnackBar(
-        "睡眠紀錄儲存成功！\n😴 總時長：${hours}小時 ${minutes}分鐘",
-        color: _accentColor, // ⭐️ 使用風格顏色
+        "Sleep record saved successfully!\n😴 Total Duration: $hours hours $minutes minutes",
+        color: _accentColor, // ⭐️ Use style color
       );
     } catch (e) {
-      _showSnackBar("資料格式錯誤，無法計算或儲存時長。", color: Colors.orange);
+      _showSnackBar(
+        "Data format error, unable to calculate or save duration.",
+        color: Colors.orange,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // 🎨 套用 HomePage 的風格
+    // 🎨 Apply HomePage style
     return Scaffold(
       backgroundColor: _bgLight, // ⭐️
       appBar: AppBar(
         title: Text(
-          '新增實際睡眠時間',
+          'Add Actual Sleep Time',
           style: TextStyle(
             color: _primaryColor,
             fontWeight: FontWeight.bold,
@@ -238,18 +253,18 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
         child: Column(
           children: [
             const Text(
-              '請輸入您實際開始睡覺的時間與結束睡眠的時間，以記錄完整的睡眠週期。',
+              'Please enter your actual sleep start time and wake up time to record a complete sleep cycle.',
               style: TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 30),
 
-            // 1. 開始睡覺時間
+            // 1. Sleep Start Time
             TextField(
               controller: sleepStartController,
               readOnly: true,
               decoration: InputDecoration(
-                labelText: '開始睡覺時間（點擊選擇）',
+                labelText: 'Sleep Start Time (Tap to select)',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -257,19 +272,19 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
                   Icons.bedtime_outlined,
                   color: _primaryColor,
                 ), // ⭐️
-                hintText: '例如：2025-11-05 23:00',
+                hintText: 'e.g., 2025-11-05 23:00',
               ),
               onTap: () => _pickDateTime(sleepStartController),
             ),
 
             const SizedBox(height: 16),
 
-            // 2. 結束睡眠時間
+            // 2. Sleep End Time
             TextField(
               controller: sleepEndController,
               readOnly: true,
               decoration: InputDecoration(
-                labelText: '結束睡眠時間（點擊選擇）',
+                labelText: 'Sleep End Time (Tap to select)',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -277,7 +292,7 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
                   Icons.access_time_rounded, // ⭐️
                   color: _primaryColor,
                 ),
-                hintText: '例如：2025-11-06 07:00',
+                hintText: 'e.g., 2025-11-06 07:00',
               ),
               onTap: () => _pickDateTime(sleepEndController),
             ),
@@ -299,7 +314,7 @@ class _ActualSleepTimePageState extends State<ActualSleepTimePage> {
                 ),
                 icon: const Icon(Icons.save),
                 label: const Text(
-                  "儲存睡眠週期",
+                  "Save Sleep Cycle",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),

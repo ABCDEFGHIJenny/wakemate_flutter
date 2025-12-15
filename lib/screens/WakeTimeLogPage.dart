@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Key 用於儲存多個目標清醒時間段 (本地)
+// Key for storing multiple wake periods (local)
 const String _kTargetWakePeriodsKey = 'target_wake_periods_list_json';
 
-// 用於儲存每個時間段的資料結構
+// Data structure for each time slot
 class TimeSlot {
   final Key key = UniqueKey();
   TextEditingController startController;
@@ -17,7 +17,6 @@ class TimeSlot {
     : startController = TextEditingController(text: startTime),
       endController = TextEditingController(text: endTime);
 
-  // 轉換為本地儲存用的格式
   Map<String, String> toJson() => {
     'start': startController.text,
     'end': endController.text,
@@ -46,15 +45,12 @@ class TargetWakeTimePage extends StatefulWidget {
 }
 
 class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
-  // 🎨 顏色變數 (套用 HomePage 的風格)
-  final Color _primaryColor = const Color(0xFF4B6B7A); // 深灰藍
-  final Color _accentColor = const Color(0xFF8BB9A1); // 柔綠藍
-  final Color _bgLight = const Color(0xFFF9F9F7); // 米白
+  final Color _primaryColor = const Color(0xFF4B6B7A);
+  final Color _accentColor = const Color(0xFF8BB9A1);
+  final Color _bgLight = const Color(0xFFF9F9F7);
 
-  // API Base URL
   final String baseUrl = 'https://wakemate-api-4-0.onrender.com';
 
-  // 管理所有時間段的列表
   final List<TimeSlot> _timeSlots = [];
 
   @override
@@ -63,7 +59,6 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
     _loadSavedPeriods();
   }
 
-  // ============== 資料加載與儲存 (本地) ==============
   void _loadSavedPeriods() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(_kTargetWakePeriodsKey);
@@ -74,12 +69,9 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
         setState(() {
           _timeSlots.addAll(jsonList.map((j) => TimeSlot.fromJson(j)));
         });
-      } catch (e) {
-        // 如果載入失敗，會進入 _addTimeSlot()
-      }
+      } catch (e) {}
     }
 
-    // 如果沒有任何儲存的時段，則新增一個預設時段
     if (_timeSlots.isEmpty) {
       _addTimeSlot();
     }
@@ -103,16 +95,13 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
     setState(() {
       _timeSlots.removeWhere((slot) => slot.key == key);
       if (_timeSlots.isEmpty) {
-        _addTimeSlot(); // 確保至少有一個時段
+        _addTimeSlot();
       }
     });
   }
 
-  // ============== API 提交邏輯 ==============
-  /// 將 yyyy-MM-dd HH:mm 轉成 ISO8601 (UTC 格式)
   String _formatToISO8601(String time) {
     try {
-      // 假設使用者輸入的是當地時間，我們將其視為 UTC 提交給 API
       final dt = DateFormat('yyyy-MM-dd HH:mm').parse(time, true);
       return dt.toIso8601String();
     } catch (e) {
@@ -125,11 +114,13 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
       (slot) =>
           slot.startController.text.isEmpty || slot.endController.text.isEmpty,
     )) {
-      _showSnackBar("請填寫所有時段的開始與結束時間。", color: Colors.red);
+      _showSnackBar(
+        "Please fill in both start and end times for all periods.",
+        color: Colors.red,
+      );
       return;
     }
 
-    // 1. 驗證時間邏輯
     try {
       for (var slot in _timeSlots) {
         final dtStart = DateFormat(
@@ -140,12 +131,15 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
         ).parse(slot.endController.text);
 
         if (dtEnd.isBefore(dtStart)) {
-          _showSnackBar("錯誤：有時段的結束時間早於開始時間，請修正。", color: Colors.red);
+          _showSnackBar(
+            "Error: Some periods have an end time earlier than the start time.",
+            color: Colors.red,
+          );
           return;
         }
       }
     } catch (e) {
-      _showSnackBar("時間格式錯誤，請重新選擇。", color: Colors.red);
+      _showSnackBar("Invalid time format. Please reselect.", color: Colors.red);
       return;
     }
 
@@ -153,7 +147,6 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
     int successfulSubmissions = 0;
 
     try {
-      // 針對每一個時段，執行一次 API 提交
       for (var slot in _timeSlots) {
         final payload = {
           'user_id': widget.userId,
@@ -170,48 +163,44 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
         if (res.statusCode == 200) {
           successfulSubmissions++;
         } else {
-          // 提交失敗，顯示錯誤但繼續下一個時段
           _showSnackBar(
-            "第 ${_timeSlots.indexOf(slot) + 1} 個時段提交失敗 (Status: ${res.statusCode})",
+            "Time slot ${_timeSlots.indexOf(slot) + 1} submission failed (Status: ${res.statusCode})",
             color: Colors.orange,
           );
         }
       }
 
-      // 2. 處理結果並更新本地緩存
       if (successfulSubmissions == _timeSlots.length) {
-        // 全部成功：更新本地緩存
         final jsonList = _timeSlots.map((slot) => slot.toJson()).toList();
         final jsonString = json.encode(jsonList);
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_kTargetWakePeriodsKey, jsonString);
 
         _showSnackBar(
-          "成功儲存 ${_timeSlots.length} 個目標清醒時段！",
-          color: _accentColor, // ✅
+          "Successfully saved ${_timeSlots.length} wake periods!",
+          color: _accentColor,
         );
 
         if (mounted) {
           Navigator.of(context).pop();
         }
       } else if (successfulSubmissions > 0) {
-        // 部分成功：僅更新本地緩存 (如果所有時段都通過本地驗證)
         _showSnackBar(
-          "成功提交 $successfulSubmissions 個時段，有 ${(_timeSlots.length - successfulSubmissions)} 個提交失敗。",
+          "$successfulSubmissions periods submitted successfully, ${(_timeSlots.length - successfulSubmissions)} failed.",
           color: Colors.orange,
         );
       } else {
-        // 全部失敗
-        _showSnackBar("所有目標清醒時段提交失敗，請檢查網路或 API 狀態。", color: Colors.red);
+        _showSnackBar(
+          "All submissions failed. Please check the network or API.",
+          color: Colors.red,
+        );
       }
     } catch (e) {
-      _showSnackBar("發生網路錯誤：$e");
+      _showSnackBar("Network error: $e");
     }
   }
 
-  // ============== UI 輔助函數 ==============
   void _showSnackBar(String message, {Color color = Colors.red}) {
-    // 保持您的 SnackBar 樣式
     final snackBar = SnackBar(
       content: Text(
         message,
@@ -225,7 +214,6 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
-  /// 彈出日期+時間選擇器
   Future<void> _pickDateTime(TextEditingController controller) async {
     DateTime initialDateTime;
     try {
@@ -259,7 +247,6 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
     controller.text = DateFormat('yyyy-MM-dd HH:mm').format(finalDateTime);
   }
 
-  // 建立單一時段的 UI
   Widget _buildTimeSlot(TimeSlot slot) {
     return Padding(
       key: slot.key,
@@ -271,7 +258,7 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '目標清醒時段 #${_timeSlots.indexOf(slot) + 1}',
+                'Target Wake Period #${_timeSlots.indexOf(slot) + 1}',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -290,16 +277,14 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
           ),
           const SizedBox(height: 8),
 
-          // ✅ 修正：從 Row 改為 Column，以適應小螢幕
           Column(
             children: [
-              // 1. 開始時間
               TextField(
                 controller: slot.startController,
                 readOnly: true,
                 decoration: InputDecoration(
-                  labelText: '開始時間',
-                  hintText: '例如: 05:00',
+                  labelText: 'Start Time',
+                  hintText: 'e.g., 05:00',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -308,16 +293,14 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
                 onTap: () => _pickDateTime(slot.startController),
               ),
 
-              // ✅ 修正：加入垂直間距
               const SizedBox(height: 16),
 
-              // 2. 結束時間
               TextField(
                 controller: slot.endController,
                 readOnly: true,
                 decoration: InputDecoration(
-                  labelText: '結束時間',
-                  hintText: '例如: 06:00',
+                  labelText: 'End Time',
+                  hintText: 'e.g., 06:00',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -342,7 +325,7 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
       backgroundColor: _bgLight,
       appBar: AppBar(
         title: Text(
-          '設定目標清醒時段',
+          'Set Target Wake Periods',
           style: TextStyle(color: _primaryColor, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white.withOpacity(0.9),
@@ -355,16 +338,14 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
         child: Column(
           children: [
             const Text(
-              '請輸入您希望保持清醒或專注的特定時段。',
+              'Please enter the time periods during which you want to stay awake or focused.',
               style: TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 30),
 
-            // 動態生成的時間段列表
             ..._timeSlots.map(_buildTimeSlot).toList(),
 
-            // 新增時段按鈕
             OutlinedButton.icon(
               onPressed: _addTimeSlot,
               style: OutlinedButton.styleFrom(
@@ -380,18 +361,17 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
               ),
               icon: const Icon(Icons.add),
               label: const Text(
-                "新增時段框框",
+                "Add New Time Slot",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
 
             const SizedBox(height: 40),
 
-            // 儲存按鈕
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _saveData, // 呼叫 API 提交邏輯
+                onPressed: _saveData,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _primaryColor,
                   foregroundColor: Colors.white,
@@ -403,7 +383,7 @@ class _TargetWakeTimePageState extends State<TargetWakeTimePage> {
                 ),
                 icon: const Icon(Icons.cloud_upload),
                 label: const Text(
-                  "儲存並提交目標清醒時段",
+                  "Save and Submit Wake Periods",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),

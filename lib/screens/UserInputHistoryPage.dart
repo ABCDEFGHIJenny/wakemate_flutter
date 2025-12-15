@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'dart:convert'; // 必須導入 'dart:convert' 才能使用 utf8.decode
+import 'dart:convert'; // Must import 'dart:convert' to use utf8.decode
 import 'dart:async';
 import 'package:intl/intl.dart';
 
-// --- 數據模型 (與 CaffeineHistoryPage 共享) ---
+// --- Data Model (Shared with CaffeineHistoryPage) ---
 class UserDayData {
-  final List<dynamic> wakePeriods; // 目標清醒時段
-  final List<dynamic> sleepCycles; // 睡眠時段
-  final List<dynamic> caffeineIntakes; // 咖啡因攝取
+  final List<dynamic> wakePeriods; // Target Wake Periods
+  final List<dynamic> sleepCycles; // Sleep Periods
+  final List<dynamic> caffeineIntakes; // Caffeine Intake
 
   UserDayData({
     required this.wakePeriods,
@@ -35,7 +35,7 @@ class UserInputHistoryPage extends StatefulWidget {
 }
 
 class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
-  // 定義顏色和樣式
+  // Define colors and styles
   final Color _primaryColor = const Color(0xFF1F3D5B);
   final Color _accentColor = const Color(0xFF5E91B3);
   final Color _backgroundColor = const Color(0xFFF0F2F5);
@@ -52,17 +52,17 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
     _userDataFuture = _fetchUserInputHistory();
   }
 
-  // --- 數據獲取和過濾邏輯 ---
+  // --- Data Fetching and Filtering Logic ---
 
-  // ✅ 修正點：在這裡扣除 8 小時
+  // ✅ Fix: Subtract 8 hours here
   DateTime? _parseAndLocalize(String? datetimeStr) {
     if (datetimeStr == null || datetimeStr.isEmpty) return null;
     try {
-      // 1. 先解析 API 回傳的 UTC 時間字串
+      // 1. Parse API UTC time string
       final parsedTime = DateTime.parse(datetimeStr);
-      // 2. 轉換為本地時間 (這一步會自動 +8 小時)
+      // 2. Convert to local time (This step automatically adds 8 hours)
       final localTime = parsedTime.toLocal();
-      // 3. 根據您的要求，手動減去 8 小時來修正
+      // 3. Subtract 8 hours manually as requested
       return localTime.subtract(const Duration(hours: 8));
     } catch (e) {
       print('Error parsing or adjusting time: $e');
@@ -89,36 +89,36 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
           .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
-        // 🚨 修正點：使用 response.bodyBytes 和 utf8.decode 進行強制 UTF-8 解碼
+        // 🚨 Fix: Use response.bodyBytes and utf8.decode for forced UTF-8 decoding
         final String decodedBody = utf8.decode(response.bodyBytes);
         return json.decode(decodedBody) as List<dynamic>;
       } else {
-        // 🚨 修正點：錯誤訊息也需要解碼
+        // 🚨 Fix: Error message also needs decoding
         final String decodedErrorBody = utf8.decode(response.bodyBytes);
         print('API Error for $endpoint: ${response.statusCode}');
         print('API Error Body: $decodedErrorBody');
-        // 如果 API 返回 404/204 等表示無數據的狀態碼，可以視為空列表
+        // If API returns 404/204 status codes indicating no data, treat as empty list
         return [];
       }
     } catch (e) {
       print('Network Error for $endpoint: $e');
-      // 如果發生網路錯誤，拋出錯誤，讓 FutureBuilder 處理
-      throw Exception('無法連線到 $endpoint: $e');
+      // If network error occurs, throw exception for FutureBuilder to handle
+      throw Exception('Unable to connect to $endpoint: $e');
     }
   }
 
-  /// 實際從 API 獲取使用者輸入歷史數據
+  /// Fetch user input history data from API
   Future<UserDayData> _fetchUserInputHistory() async {
     final dateQuery = DateFormat('yyyy-MM-dd').format(widget.selectedDate);
     final userId = widget.userId;
 
-    // 同時發送三個請求
+    // Send three requests concurrently
     final List<List<dynamic>> rawResults = await Future.wait([
       _fetchData(
         'users_wake',
         userId,
         dateQuery,
-      ).catchError((_) => []), // 捕獲錯誤，返回空列表
+      ).catchError((_) => []), // Catch error and return empty list
       _fetchData('users_sleep', userId, dateQuery).catchError((_) => []),
       _fetchData('users_intake', userId, dateQuery).catchError((_) => []),
     ]);
@@ -127,7 +127,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
     final rawSleepCycles = rawResults[1];
     final rawCaffeineIntakes = rawResults[2];
 
-    // --- 數據過濾 (本地時間篩選) ---
+    // --- Data Filtering (Local Time Filter) ---
     final dateStart = DateTime(
       widget.selectedDate.year,
       widget.selectedDate.month,
@@ -135,7 +135,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
     );
     final dateEnd = dateStart.add(const Duration(days: 1));
 
-    // 喚醒時段 (以 target_start_time 判斷)
+    // Wake Periods (Filtered by target_start_time)
     final filteredWake =
         rawWakePeriods.where((item) {
           final localStart = _parseAndLocalize(
@@ -145,7 +145,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
               _isDateInRange(localStart, dateStart, dateEnd);
         }).toList();
 
-    // 睡眠週期 (以 sleep_end_time 判斷屬於哪一天)
+    // Sleep Cycles (Filtered by sleep_end_time to determine the day)
     final filteredSleep =
         rawSleepCycles.where((item) {
           final localEnd = _parseAndLocalize(item['sleep_end_time'] as String?);
@@ -153,7 +153,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
               _isDateInRange(localEnd, dateStart, dateEnd);
         }).toList();
 
-    // 咖啡因攝取 (以 taking_timestamp 判斷)
+    // Caffeine Intake (Filtered by taking_timestamp)
     final filteredIntake =
         rawCaffeineIntakes.where((item) {
           final localTake = _parseAndLocalize(
@@ -170,7 +170,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
     );
   }
 
-  // --- UI 建構區塊 (其餘保持不變) ---
+  // --- UI Building Blocks (Rest remains unchanged) ---
 
   Widget _buildDataRow({
     required IconData icon,
@@ -293,7 +293,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            "請返回首頁，點擊「新增紀錄」按鈕，選擇對應時段進行記錄。",
+            "Please return to home page, click 'Add Record' button, and select the corresponding period to record.",
             style: TextStyle(fontSize: 14, color: _textColor.withOpacity(0.5)),
             textAlign: TextAlign.center,
           ),
@@ -312,7 +312,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
       backgroundColor: _backgroundColor,
       appBar: AppBar(
         title: Text(
-          "$formattedDate 輸入歷史",
+          "$formattedDate Input History",
           style: TextStyle(color: _primaryColor, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -335,14 +335,17 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
                 children: [
                   CircularProgressIndicator(color: _primaryColor),
                   const SizedBox(height: 16),
-                  Text("正在載入該日輸入數據...", style: TextStyle(color: _textColor)),
+                  Text(
+                    "Loading input data for this date...",
+                    style: TextStyle(color: _textColor),
+                  ),
                 ],
               ),
             );
           } else if (snapshot.hasError) {
             return _buildEmptySection(
               Icons.error_outline,
-              "載入輸入歷史時發生錯誤：\n${snapshot.error}",
+              "Error loading input history:\n${snapshot.error}",
             );
           } else if (snapshot.hasData) {
             final UserDayData userData = snapshot.data!;
@@ -351,7 +354,7 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
               return Center(
                 child: _buildEmptySection(
                   Icons.sentiment_dissatisfied,
-                  "該日無任何輸入記錄。",
+                  "No input records for this date.",
                 ),
               );
             }
@@ -359,14 +362,17 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
             return ListView(
               padding: const EdgeInsets.all(20.0),
               children: [
-                _buildSectionTitle(Icons.person_pin_outlined, "您的輸入歷史"),
+                _buildSectionTitle(
+                  Icons.person_pin_outlined,
+                  "Your Input History",
+                ),
 
-                // 1. 實際睡眠週期
+                // 1. Actual Sleep Cycle
                 _buildInputCard(
-                  title: "實際睡眠週期",
+                  title: "Actual Sleep Cycle",
                   icon: Icons.bedtime_outlined,
                   dataList: userData.sleepCycles,
-                  isEmptyMessage: "無實際睡眠記錄",
+                  isEmptyMessage: "No actual sleep records",
                   buildItem: (item) {
                     final start = _parseAndLocalize(
                       item['sleep_start_time'] as String?,
@@ -386,20 +392,20 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
                       children: [
                         _buildDataRow(
                           icon: Icons.arrow_right_alt,
-                          title: "開始時間",
+                          title: "Start Time",
                           content: DateFormat('MM/dd HH:mm').format(start),
                           iconColor: _accentColor,
                         ),
                         _buildDataRow(
                           icon: Icons.arrow_right_alt,
-                          title: "結束時間",
+                          title: "End Time",
                           content: DateFormat('MM/dd HH:mm').format(end),
                           iconColor: _accentColor,
                         ),
                         _buildDataRow(
                           icon: Icons.timer,
-                          title: "總時長",
-                          content: "${hours}小時 ${minutes}分鐘",
+                          title: "Duration",
+                          content: "${hours}h ${minutes}m",
                           iconColor: _accentColor,
                         ),
                         const SizedBox(height: 8),
@@ -408,12 +414,12 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
                   },
                 ),
 
-                // 2. 目標清醒時段
+                // 2. Target Wake Periods
                 _buildInputCard(
-                  title: "目標清醒時段",
+                  title: "Target Wake Periods",
                   icon: Icons.access_time_filled,
                   dataList: userData.wakePeriods,
-                  isEmptyMessage: "無目標清醒時段記錄",
+                  isEmptyMessage: "No target wake period records",
                   buildItem: (item) {
                     final start = _parseAndLocalize(
                       item['target_start_time'] as String?,
@@ -429,13 +435,13 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
                       children: [
                         _buildDataRow(
                           icon: Icons.wb_sunny_outlined,
-                          title: "開始時間",
+                          title: "Start Time",
                           content: DateFormat('MM/dd HH:mm').format(start),
                           iconColor: _accentColor,
                         ),
                         _buildDataRow(
                           icon: Icons.wb_sunny_outlined,
-                          title: "結束時間",
+                          title: "End Time",
                           content: DateFormat('MM/dd HH:mm').format(end),
                           iconColor: _accentColor,
                         ),
@@ -445,18 +451,18 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
                   },
                 ),
 
-                // 3. 咖啡因攝取
+                // 3. Caffeine Intake
                 _buildInputCard(
-                  title: "咖啡因攝取",
+                  title: "Caffeine Intake",
                   icon: Icons.local_cafe_outlined,
                   dataList: userData.caffeineIntakes,
-                  isEmptyMessage: "無咖啡因攝取記錄",
+                  isEmptyMessage: "No caffeine intake records",
                   buildItem: (item) {
                     final time = _parseAndLocalize(
                       item['taking_timestamp'] as String?,
                     );
                     final amount = item['caffeine_amount'] ?? 'N/A';
-                    final name = item['drink_name'] ?? '未知飲料';
+                    final name = item['drink_name'] ?? 'Unknown Drink';
 
                     if (time == null) return const SizedBox();
 
@@ -465,14 +471,14 @@ class _UserInputHistoryPageState extends State<UserInputHistoryPage> {
                       children: [
                         _buildDataRow(
                           icon: Icons.schedule,
-                          title: "飲用時間",
+                          title: "Time",
                           content: DateFormat('MM/dd HH:mm').format(time),
                           iconColor: _accentColor,
                         ),
                         _buildDataRow(
                           icon: Icons.spa,
-                          title: "內容",
-                          content: "$name ($amount 毫克)",
+                          title: "Content",
+                          content: "$name ($amount mg)",
                           iconColor: _accentColor,
                         ),
                         const SizedBox(height: 8),
